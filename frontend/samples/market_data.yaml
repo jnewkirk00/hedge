@@ -1,0 +1,74 @@
+meta:
+  valuation_date: 2026-03-21
+  calendar: UnitedStates.NYSE
+  day_count: Actual365Fixed
+  currency: USD
+
+curves:
+  USD.OIS:
+    type: zero
+    interpolation: LogLinearDiscount
+    day_count: Actual360
+    compounding: Continuous
+    nodes:
+      - { tenor: 1W,  rate: 0.0428 }
+      - { tenor: 1M,  rate: 0.0432 }
+      - { tenor: 3M,  rate: 0.0441 }
+      - { tenor: 6M,  rate: 0.0448 }
+      - { tenor: 1Y,  rate: 0.0453 }
+
+underlyings:
+  SPX:
+    spot: 5482.87
+    currency: USD
+    discount_curve: USD.OIS
+    borrow_rate: 0.0015
+    dividends:
+      type: fixed_cash
+      schedule:
+        - { ex_date: 2026-06-13, amount: 18.50 }
+        - { ex_date: 2026-09-19, amount: 18.50 }
+    history:
+      source: inline
+      prices:
+        - { date: 2026-03-20, close: 5471.23, volume: 3241800000 }
+        - { date: 2026-03-19, close: 5489.01, volume: 2988400000 }
+        - { date: 2026-03-18, close: 5468.40, volume: 3012000000 }
+        - { date: 2026-03-17, close: 5450.12, volume: 2877000000 }
+        - { date: 2026-03-16, close: 5431.55, volume: 3122000000 }
+
+vol_surfaces:
+  SPX.EQUITY:
+    underlying: SPX
+    type: black_variance
+    interpolation: Bicubic
+    extrapolation:
+      strike: Flat
+      time: Flat
+    day_count: Actual365Fixed
+    strike_type: absolute
+
+    expiries:
+      - 2026-04-17
+      - 2026-05-15
+      - 2026-06-19
+      - 2026-09-18
+      - 2026-12-18
+
+    strikes: [4500, 4750, 5000, 5250, 5500, 5750, 6000]
+
+    vols:
+      - [0.2350, 0.2220, 0.2100, 0.2000, 0.2050, 0.2150, 0.2300]
+      - [0.2250, 0.2140, 0.2020, 0.1930, 0.1980, 0.2080, 0.2220]
+      - [0.2180, 0.2080, 0.1970, 0.1890, 0.1940, 0.2040, 0.2180]
+      - [0.2050, 0.1970, 0.1880, 0.1810, 0.1860, 0.1960, 0.2100]
+      - [0.1960, 0.1890, 0.1820, 0.1760, 0.1810, 0.1910, 0.2060]
+
+futures:
+  ES:
+    underlying: SPX
+    exchange: CME
+    multiplier: 50
+    tick_size: 0.25
+    contracts:
+      - { code: ESM26, expiry: 2026-06-20, price: 5491.25, open_interest: 2341820 }

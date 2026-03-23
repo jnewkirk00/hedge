@@ -1,0 +1,3 @@
+instrument_id,type,underlying,strike,expiry,quantity,multiplier,cost_basis,exercise_type
+SPX_C_5500_May26,call,SPX,5500,2026-05-15,-1,100,0,european
+SPX_P_5250_May26,put,SPX,5250,2026-05-15,0,100,0,european

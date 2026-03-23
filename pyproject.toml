@@ -1,0 +1,28 @@
+[tool.poetry]
+name = "hedge"
+version = "0.1.0"
+description = "Derivatives analytics backend (DELTA spec)"
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+packages = [{ include = "hedge", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = ">=0.110.0"
+uvicorn = { version = ">=0.29.0", extras = ["standard"] }
+pydantic = ">=2.6.0"
+pyyaml = ">=6.0"
+QuantLib = ">=1.33"
+numpy = ">=1.26.0"
+pandas = ">=2.2.0"
+scipy = ">=1.12.0"
+python-multipart = ">=0.0.9"
+anyio = "^4.12.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0.0"
+httpx = ">=0.27.0"
+
+[build-system]
+requires = ["poetry-core>=1.8.0"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,30 @@
+[
+  {
+    "strategy_id": "SPX_CALL_SPREAD_1",
+    "strategy_type": "call_spread",
+    "legs": [
+      {
+        "instrument_id": "SPX_C_5250_S",
+        "type": "call",
+        "underlying": "SPX",
+        "strike": 5250,
+        "expiry": "2026-05-15",
+        "quantity": -10,
+        "multiplier": 100,
+        "cost_basis": 0,
+        "exercise_type": "european"
+      },
+      {
+        "instrument_id": "SPX_C_5500_B",
+        "type": "call",
+        "underlying": "SPX",
+        "strike": 5500,
+        "expiry": "2026-05-15",
+        "quantity": 10,
+        "multiplier": 100,
+        "cost_basis": 0,
+        "exercise_type": "european"
+      }
+    ]
+  }
+]

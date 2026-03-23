@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DELTA — Derivatives Analytics</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a33;
+      --panel-2: #0f1730;
+      --text: #e7ecff;
+      --muted: #a8b3e6;
+      --accent: #7aa2ff;
+      --danger: #ff6b7a;
+      --ok: #2fe59b;
+      --border: rgba(255,255,255,0.10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(122,162,255,0.20), transparent 60%),
+                  radial-gradient(900px 600px at 80% 10%, rgba(47,229,155,0.12), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    .title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main {
+      padding: 18px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input[type="text"], select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      outline: none;
+      min-width: 280px;
+    }
+
+    button {
+      background: rgba(122, 162, 255, 0.16);
+      border: 1px solid rgba(122, 162, 255, 0.35);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .drop {
+      background: var(--panel);
+      border: 1px dashed rgba(255,255,255,0.25);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .drop.dragover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122,162,255,0.18);
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .status.ok { border-color: rgba(47,229,155,0.35); }
+    .status.bad { border-color: rgba(255,107,122,0.35); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { color: var(--muted); font-weight: 700; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+
+    canvas {
+      width: 100%;
+      height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.20);
+      display: block;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .pill b { color: var(--text); }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 10px;
+      background: rgba(0,0,0,0.12);
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 650;
+      font-size: 12px;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .formgrid {
+      display: grid;
+      grid-template-columns: 140px 1fr 110px 1fr;
+      gap: 8px 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .formgrid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>DELTA</h1>
+    <div class="subtitle">Upload market YAML + portfolio and run server-side analytics.</div>
+  </div>
+</header>
+
+<main>
+  <div class="card" style="margin-bottom: 14px;">
+    <div class="row">
+      <label for="apiBase">API base URL</label>
+      <input id="apiBase" type="text" value="http://127.0.0.1:8000" />
+      <button id="healthBtn">Health</button>
+      <span id="healthPill" class="pill"><b>Status</b><span class="mono">unknown</span></span>
+    </div>
+    <div class="small" style="margin-top: 8px;">
+      Tip: keep the backend running via <span class="mono">poetry run uvicorn hedge.main:app --reload</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Upload</h2>
+
+      <div class="row" style="margin-bottom: 10px;">
+        <button id="loadDemoBtn">Load demo</button>
+        <span class="small">Loads sample market + strategy from <span class="mono">frontend/samples/</span>.</span>
+      </div>
+
+      <details>
+        <summary>Build example strategy (advanced)</summary>
+        <div class="small" style="margin-top: 8px;">Uses loaded market spot + vol expiries to pick strikes automatically.</div>
+        <div class="formgrid">
+          <label for="templateUnderlying">Underlying</label>
+          <select id="templateUnderlying"></select>
+
+          <label for="templateExpiry">Expiry</label>
+          <select id="templateExpiry"></select>
+
+          <label for="templateType">Strategy template</label>
+          <select id="templateType">
+            <option value="covered_call">Covered call (long underlying + short call)</option>
+            <option value="protective_put">Protective put (long underlying + long put)</option>
+            <option value="reverse_hedge">Reverse hedge (short underlying + long call)</option>
+            <option value="bull_call_spread">Bull call spread (long call K1 + short call K2)</option>
+            <option value="bear_call_spread">Bear call spread (short call K1 + long call K2)</option>
+            <option value="butterfly_call">Call butterfly (long K1, short 2x K2, long K3)</option>
+            <option value="calendar_call">Call calendar (long longer-dated call, short near-dated call)</option>
+            <option value="straddle">Straddle (long call + long put, same strike)</option>
+            <option value="strangle">Strangle (long put Klow + long call Khigh)</option>
+            <option value="strip">Strip (long call + 2x long put)</option>
+            <option value="strap">Strap (2x long call + long put)</option>
+          </select>
+
+          <label for="templateSize"># units</label>
+          <input id="templateSize" type="number" value="1" min="1" step="1" style="min-width: 140px;" />
+
+          <div></div>
+          <div class="row" style="justify-content: flex-end;">
+            <button id="buildTemplateBtn">Build</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="split">
+        <div>
+          <div class="row" style="justify-content: space-between;">
+            <div class="pill"><b>1</b><span>Market YAML</span></div>
+            <input id="marketFile" type="file" accept=".yaml,.yml,text/yaml" />
+          </div>
+          <div id="marketDrop" class="drop" style="margin-top: 8px;">
+            <div><b>Drop market_data.yaml</b> here</div>
+            <div class="small">On drop, the app calls <span class="mono">POST /validate-market</span> and shows a summary.</div>
+          </div>
+          <div id="marketStatus" class="status" style="margin-top: 8px;"></div>
+        </div>
+
+        <div>
+          <div class="row" style="justify-content: space-between;">
+            <div class="pill"><b>2</b><span>Portfolio (CSV or JSON)</span></div>
+            <input id="portfolioFile" type="file" accept=".csv,.json,application/json,text/csv" />
+          </div>
+          <div id="portfolioDrop" class="drop" style="margin-top: 8px;">
+            <div><b>Drop portfolio</b> here</div>
+            <div class="small">JSON supports <span class="mono">positions</span> or <span class="mono">strategies</span> formats.</div>
+          </div>
+          <div id="portfolioStatus" class="status" style="margin-top: 8px;"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 12px;">
+        <button id="runBtn" disabled>Run Analytics</button>
+        <span class="small">Runs <span class="mono">POST /price</span> with the uploaded data.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Vol Surface Heatmap</h2>
+      <div class="row" style="margin-bottom: 10px;">
+        <label for="volUnderlying">Underlying</label>
+        <select id="volUnderlying"></select>
+        <label for="volSurface">Surface</label>
+        <select id="volSurface"></select>
+        <button id="drawHeatmapBtn" disabled>Draw</button>
+      </div>
+      <canvas id="heatmap" width="900" height="360"></canvas>
+      <div class="small" style="margin-top: 8px;">
+        Heatmap is drawn from the uploaded market YAML (client-side parsing).
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 14px;">
+    <h2>Results</h2>
+    <div id="resultsStatus" class="status" style="margin-bottom: 10px;"></div>
+
+    <div class="row" style="margin: 10px 0;">
+      <div class="pill"><b>Positions</b></div>
+    </div>
+    <div style="overflow:auto;">
+      <table id="positionsTable">
+        <thead>
+          <tr>
+            <th>instrument_id</th>
+            <th>strategy_id</th>
+            <th>underlying</th>
+            <th>expiry</th>
+            <th>unit_price</th>
+            <th>position_value</th>
+            <th>delta</th>
+            <th>pos_delta</th>
+            <th>vega</th>
+            <th>pos_vega</th>
+            <th>model</th>
+            <th>error</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="row" style="margin: 14px 0 8px;">
+      <div class="pill"><b>Hedge schedule</b></div>
+    </div>
+    <div style="overflow:auto;">
+      <table id="hedgeTable">
+        <thead>
+          <tr>
+            <th>underlying</th>
+            <th>futures_code</th>
+            <th>net_position_delta</th>
+            <th>contracts_exact</th>
+            <th>contracts_rounded</th>
+            <th>residual_delta</th>
+            <th>coverage</th>
+            <th>rebalance_required</th>
+            <th>action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="row" style="margin: 14px 0 8px;">
+      <div class="pill"><b>Hedge simulation</b></div>
+    </div>
+    <div class="row" style="margin-bottom: 10px;">
+      <label for="simMode">Mode</label>
+      <select id="simMode" style="min-width: 180px;">
+        <option value="forward">forward (deterministic)</option>
+        <option value="mc">mc (monte carlo)</option>
+      </select>
+
+      <label for="simHedgeInstrument">Hedge</label>
+      <select id="simHedgeInstrument" style="min-width: 180px;">
+        <option value="futures">futures</option>
+        <option value="stock">stock</option>
+      </select>
+
+      <label for="simRunUntil">Run until</label>
+      <select id="simRunUntil" style="min-width: 220px;">
+        <option value="expiration">expiration</option>
+        <option value="horizon_days">horizon days</option>
+        <option value="end_date">end date</option>
+      </select>
+
+      <span id="simHorizonDaysWrap" style="display:none;">
+        <label for="simHorizonDays">Horizon days</label>
+        <input id="simHorizonDays" type="number" value="90" min="1" step="1" style="min-width: 140px;" />
+      </span>
+
+      <span id="simEndDateWrap" style="display:none;">
+        <label for="simEndDate">End date</label>
+        <input id="simEndDate" type="date" style="min-width: 180px;" />
+      </span>
+
+      <label for="simPaths"># paths</label>
+      <input id="simPaths" type="number" value="50" min="1" step="1" style="min-width: 140px;" />
+
+      <label for="simPathView">View</label>
+      <select id="simPathView" style="min-width: 220px;">
+        <option value="summary">summary (mean)</option>
+        <option value="path:0">path 0</option>
+      </select>
+
+      <label for="simStepDays">Step days</label>
+      <input id="simStepDays" type="number" value="1" min="1" step="1" style="min-width: 140px;" />
+
+      <label for="simTolerance">Tolerance</label>
+      <input id="simTolerance" type="number" value="0.05" min="0" max="1" step="0.005" style="min-width: 140px;" />
+
+      <label for="simRollDays">Roll days</label>
+      <input id="simRollDays" type="number" value="3" min="0" step="1" style="min-width: 140px;" />
+
+      <button id="runSimBtn" disabled>Run hedge sim</button>
+      <span class="small">Runs <span class="mono">POST /simulate-hedge</span> and simulates daily hedging to expiry.</span>
+    </div>
+    <canvas id="simPnlChart" width="900" height="220" style="height: 220px;"></canvas>
+    <div id="simSummary" class="status" style="margin-top: 10px;"></div>
+    <div style="overflow:auto; margin-top: 10px;">
+      <table id="simTable">
+        <thead>
+          <tr>
+            <th>path</th>
+            <th>date</th>
+            <th>spot</th>
+            <th>futures</th>
+            <th>futures_price</th>
+            <th>portfolio_value</th>
+            <th>portfolio_delta</th>
+            <th>hedge_contracts</th>
+            <th>trade</th>
+            <th>tcost</th>
+            <th>hedge_pnl</th>
+            <th>cum_hedge_pnl</th>
+            <th>cum_tcost</th>
+            <th>cash_interest_pnl</th>
+            <th>cash_balance</th>
+            <th>option_pnl</th>
+            <th>total_pnl</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<script>
+  const els = {
+    apiBase: document.getElementById('apiBase'),
+    healthBtn: document.getElementById('healthBtn'),
+    healthPill: document.getElementById('healthPill'),
+
+    marketDrop: document.getElementById('marketDrop'),
+    marketFile: document.getElementById('marketFile'),
+    marketStatus: document.getElementById('marketStatus'),
+
+    portfolioDrop: document.getElementById('portfolioDrop'),
+    portfolioFile: document.getElementById('portfolioFile'),
+    portfolioStatus: document.getElementById('portfolioStatus'),
+
+    runBtn: document.getElementById('runBtn'),
+    resultsStatus: document.getElementById('resultsStatus'),
+
+    positionsTableBody: document.querySelector('#positionsTable tbody'),
+    hedgeTableBody: document.querySelector('#hedgeTable tbody'),
+
+    volUnderlying: document.getElementById('volUnderlying'),
+    volSurface: document.getElementById('volSurface'),
+    drawHeatmapBtn: document.getElementById('drawHeatmapBtn'),
+    heatmap: document.getElementById('heatmap'),
+
+    simMode: document.getElementById('simMode'),
+    simHedgeInstrument: document.getElementById('simHedgeInstrument'),
+    simRunUntil: document.getElementById('simRunUntil'),
+    simHorizonDaysWrap: document.getElementById('simHorizonDaysWrap'),
+    simHorizonDays: document.getElementById('simHorizonDays'),
+    simEndDateWrap: document.getElementById('simEndDateWrap'),
+    simEndDate: document.getElementById('simEndDate'),
+    simPaths: document.getElementById('simPaths'),
+    simPathView: document.getElementById('simPathView'),
+    simStepDays: document.getElementById('simStepDays'),
+    simTolerance: document.getElementById('simTolerance'),
+    simRollDays: document.getElementById('simRollDays'),
+    runSimBtn: document.getElementById('runSimBtn'),
+    simTableBody: document.querySelector('#simTable tbody'),
+    simPnlChart: document.getElementById('simPnlChart'),
+    simSummary: document.getElementById('simSummary'),
+  };
+
+  async function fetchText(path) {
+    const res = await fetch(path, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`);
+    return await res.text();
+  }
+
+  const state = {
+    marketYamlText: null,
+    marketParsed: null,
+    validateSummary: null,
+    portfolio: null, // {kind:'positions'|'strategies', data:any}
+    lastPriceResponse: null,
+    lastSimResponse: null,
+  };
+
+  async function loadSampleMarket() {
+    try {
+      const txt = await fetchText('./samples/market_data.yaml');
+      state.marketYamlText = txt;
+      try {
+        state.marketParsed = jsyaml.load(txt);
+      } catch {
+        state.marketParsed = null;
+      }
+      refreshVolSelectorsFromMarketYaml();
+      refreshTemplateSelectors();
+      enableRunIfReady();
+      await validateMarket();
+      setStatus(els.resultsStatus, 'Loaded sample market.', 'ok');
+    } catch (e) {
+      setStatus(els.marketStatus, String(e), 'bad');
+    }
+  }
+
+  async function loadSamplePortfolio(kind) {
+    try {
+      if (kind === 'strategies') {
+        const txt = await fetchText('./samples/strategies.json');
+        const j = JSON.parse(txt);
+        state.portfolio = { kind: 'strategies', data: j };
+        setStatus(els.portfolioStatus, `Loaded JSON strategies: ${j.length}${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+      } else {
+        const txt = await fetchText('./samples/portfolio.json');
+        const j = JSON.parse(txt);
+        state.portfolio = { kind: 'positions', data: j };
+        setStatus(els.portfolioStatus, `Loaded JSON positions: ${j.length}${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+      }
+      enableRunIfReady();
+      setStatus(els.resultsStatus, 'Loaded sample portfolio.', 'ok');
+    } catch (e) {
+      setStatus(els.portfolioStatus, String(e), 'bad');
+    }
+  }
+
+  async function loadDemo() {
+    await loadSampleMarket();
+    await loadSamplePortfolio('strategies');
+  }
+
+  function apiBase() {
+    return els.apiBase.value.replace(/\/$/, '');
+  }
+
+  function setStatus(el, text, kind) {
+    el.textContent = text || '';
+    el.classList.remove('ok','bad');
+    if (kind === 'ok') el.classList.add('ok');
+    if (kind === 'bad') el.classList.add('bad');
+  }
+
+  async function apiGet(path) {
+    const res = await fetch(`${apiBase()}${path}`);
+    const txt = await res.text();
+    let data;
+    try { data = JSON.parse(txt); } catch { data = txt; }
+    if (!res.ok) throw new Error(typeof data === 'string' ? data : JSON.stringify(data));
+    return data;
+  }
+
+  async function apiPostJson(path, body) {
+    const res = await fetch(`${apiBase()}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const txt = await res.text();
+    let data;
+    try { data = JSON.parse(txt); } catch { data = txt; }
+    if (!res.ok) throw new Error(typeof data === 'string' ? data : JSON.stringify(data));
+    return data;
+  }
+
+  function enableRunIfReady() {
+    els.runBtn.disabled = !(state.marketYamlText && state.portfolio);
+    els.drawHeatmapBtn.disabled = !(state.marketParsed && state.marketParsed.vol_surfaces);
+    els.runSimBtn.disabled = !(state.marketYamlText && state.portfolio);
+  }
+
+  function roundStrike(x) {
+    // round to nearest 50 for index-like strikes
+    return Math.round(x / 50) * 50;
+  }
+
+  function refreshTemplateSelectors() {
+    const m = state.marketParsed;
+    const uSel = document.getElementById('templateUnderlying');
+    const eSel = document.getElementById('templateExpiry');
+    uSel.innerHTML = '';
+    eSel.innerHTML = '';
+
+    if (!m || !m.underlyings) return;
+
+    const underlyings = Object.keys(m.underlyings).sort();
+    for (const u of underlyings) {
+      const opt = document.createElement('option');
+      opt.value = u;
+      opt.textContent = u;
+      uSel.appendChild(opt);
+    }
+
+    function setExpiryOptions(forUnderlying) {
+      eSel.innerHTML = '';
+      // Use vol surface expiries for selected underlying if available; else fallback
+      let expiries = [];
+      if (m.vol_surfaces) {
+        for (const s of Object.values(m.vol_surfaces)) {
+          if (s && s.underlying === forUnderlying && Array.isArray(s.expiries)) {
+            expiries = s.expiries;
+            break;
+          }
+        }
+      }
+
+      if (!expiries.length) expiries = ['2026-05-15'];
+      for (const e of expiries) {
+        const label = (e instanceof Date) ? e.toISOString().slice(0,10) : String(e);
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        eSel.appendChild(opt);
+      }
+    }
+
+    // initialize expiry options for the first underlying
+    if (underlyings.length) setExpiryOptions(underlyings[0]);
+
+    // update expiry options when underlying changes
+    uSel.addEventListener('change', () => setExpiryOptions(uSel.value));
+  }
+
+  function buildTemplate() {
+    const m = state.marketParsed;
+    if (!m || !m.underlyings) {
+      setStatus(els.resultsStatus, 'Load market YAML first (to get spot/expiries).', 'bad');
+      return;
+    }
+
+    const underlying = document.getElementById('templateUnderlying').value;
+    const expiry = document.getElementById('templateExpiry').value;
+    const tmpl = document.getElementById('templateType').value;
+    const size = Math.max(1, parseInt(document.getElementById('templateSize').value || '1', 10));
+    const spot = Number(m.underlyings[underlying]?.spot);
+    if (!Number.isFinite(spot)) {
+      setStatus(els.resultsStatus, 'Market YAML missing spot for underlying.', 'bad');
+      return;
+    }
+
+    const atm = roundStrike(spot);
+    const kLow = roundStrike(spot * 0.95);
+    const kHigh = roundStrike(spot * 1.05);
+    const k1 = roundStrike(spot * 0.98);
+    const k2 = atm;
+    const k3 = roundStrike(spot * 1.02);
+
+    const id = `TEMPLATE_${tmpl}_${underlying}_${expiry}`;
+    const legs = [];
+
+    function addOption(optType, strike, qty) {
+      legs.push({
+        instrument_id: `${underlying}_${optType.toUpperCase()}_${strike}_${expiry}_${qty > 0 ? 'B' : 'S'}`,
+        type: optType,
+        underlying,
+        strike,
+        expiry,
+        quantity: qty,
+        multiplier: 100,
+        cost_basis: 0,
+        exercise_type: 'european'
+      });
+    }
+
+    function addUnderlying(qty) {
+      // Use "future" as the underlying leg proxy in the backend.
+      legs.push({
+        instrument_id: `${underlying}_UNDERLYING_${expiry}`,
+        type: 'future',
+        underlying,
+        expiry,
+        quantity: qty,
+        multiplier: 1,
+        cost_basis: 0,
+        exercise_type: 'european'
+      });
+    }
+
+    if (tmpl === 'covered_call') {
+      addUnderlying(1 * size);
+      addOption('call', kHigh, -1 * size);
+    } else if (tmpl === 'protective_put') {
+      addUnderlying(1 * size);
+      addOption('put', kLow, 1 * size);
+    } else if (tmpl === 'reverse_hedge') {
+      addUnderlying(-1 * size);
+      addOption('call', kHigh, 1 * size);
+    } else if (tmpl === 'bull_call_spread') {
+      addOption('call', kLow, 1 * size);
+      addOption('call', kHigh, -1 * size);
+    } else if (tmpl === 'bear_call_spread') {
+      addOption('call', kLow, -1 * size);
+      addOption('call', kHigh, 1 * size);
+    } else if (tmpl === 'butterfly_call') {
+      addOption('call', k1, 1 * size);
+      addOption('call', k2, -2 * size);
+      addOption('call', k3, 1 * size);
+    } else if (tmpl === 'calendar_call') {
+      // Use a near expiry (first in dropdown list) as short leg if possible
+      const eSel = document.getElementById('templateExpiry');
+      const nearExpiry = eSel.options.length > 0 ? eSel.options[0].value : expiry;
+      const farExpiry = expiry;
+      legs.push({
+        instrument_id: `${underlying}_CALL_${atm}_${nearExpiry}_S`,
+        type: 'call',
+        underlying,
+        strike: atm,
+        expiry: nearExpiry,
+        quantity: -1 * size,
+        multiplier: 100,
+        cost_basis: 0,
+        exercise_type: 'european'
+      });
+      legs.push({
+        instrument_id: `${underlying}_CALL_${atm}_${farExpiry}_B`,
+        type: 'call',
+        underlying,
+        strike: atm,
+        expiry: farExpiry,
+        quantity: 1 * size,
+        multiplier: 100,
+        cost_basis: 0,
+        exercise_type: 'european'
+      });
+    } else if (tmpl === 'straddle') {
+      addOption('call', atm, 1 * size);
+      addOption('put', atm, 1 * size);
+    } else if (tmpl === 'strangle') {
+      addOption('put', kLow, 1 * size);
+      addOption('call', kHigh, 1 * size);
+    } else if (tmpl === 'strip') {
+      addOption('call', atm, 1 * size);
+      addOption('put', atm, 2 * size);
+    } else if (tmpl === 'strap') {
+      addOption('call', atm, 2 * size);
+      addOption('put', atm, 1 * size);
+    }
+
+    const strategy = [{ strategy_id: id, strategy_type: tmpl, legs }];
+    state.portfolio = { kind: 'strategies', data: strategy };
+    setStatus(els.portfolioStatus, `Built template strategy: ${tmpl} (${legs.length} legs)${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+    enableRunIfReady();
+  }
+
+  function formatPortfolioExpiryRange(p) {
+    try {
+      const expiries = [];
+      if (!p) return '';
+      if (p.kind === 'positions') {
+        for (const r of (p.data || [])) {
+          if (r && r.expiry) expiries.push(String(r.expiry));
+        }
+      } else if (p.kind === 'strategies') {
+        for (const s of (p.data || [])) {
+          for (const leg of (s.legs || [])) {
+            if (leg && leg.expiry) expiries.push(String(leg.expiry));
+          }
+        }
+      }
+      if (!expiries.length) return '';
+      expiries.sort();
+      const minE = expiries[0];
+      const maxE = expiries[expiries.length - 1];
+      if (minE === maxE) return ` (expiry=${minE})`;
+      return ` (expiries=${minE}..${maxE})`;
+    } catch {
+      return '';
+    }
+  }
+
+  function clearSimOutputs() {
+    els.simTableBody.innerHTML = '';
+    els.simSummary.textContent = '';
+    const ctx = els.simPnlChart.getContext('2d');
+    ctx.clearRect(0, 0, els.simPnlChart.width, els.simPnlChart.height);
+  }
+
+  function drawLineChart(canvas, xs, ys, label) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!xs.length) return;
+
+    const yMin = Math.min(...ys);
+    const yMax = Math.max(...ys);
+    const pad = 24;
+    const ySpan = Math.max(1e-9, yMax - yMin);
+
+    function xPix(i) {
+      if (xs.length === 1) return pad;
+      return pad + (i / (xs.length - 1)) * (w - 2 * pad);
+    }
+    function yPix(v) {
+      return pad + (1 - (v - yMin) / ySpan) * (h - 2 * pad);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad, h - pad);
+    ctx.lineTo(w - pad, h - pad);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(pad, yPix(0));
+    ctx.lineTo(w - pad, yPix(0));
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(122,162,255,0.95)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < xs.length; i++) {
+      const x = xPix(i);
+      const y = yPix(ys[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(231,236,255,0.9)';
+    ctx.font = '12px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial';
+    ctx.fillText(label || '', pad, 16);
+  }
+
+  function percentile(sortedVals, p) {
+    if (!sortedVals.length) return 0;
+    if (sortedVals.length === 1) return sortedVals[0];
+    const x = (p / 100) * (sortedVals.length - 1);
+    const i = Math.floor(x);
+    const f = x - i;
+    const a = sortedVals[i];
+    const b = sortedVals[Math.min(sortedVals.length - 1, i + 1)];
+    return a + (b - a) * f;
+  }
+
+  function bandsByDate(rows) {
+    const byDate = new Map();
+    for (const r of rows) {
+      const k = String(r.date);
+      const arr = byDate.get(k) || [];
+      arr.push(Number(r.total_pnl));
+      byDate.set(k, arr);
+    }
+    const dates = Array.from(byDate.keys()).sort();
+    const p5 = [];
+    const p50 = [];
+    const p95 = [];
+    for (const d of dates) {
+      const vals = byDate.get(d).slice().sort((a, b) => a - b);
+      p5.push(percentile(vals, 5));
+      p50.push(percentile(vals, 50));
+      p95.push(percentile(vals, 95));
+    }
+    return { dates, p5, p50, p95 };
+  }
+
+  function computeFinalBreakdown(viewRows, t0) {
+    if (!viewRows.length) return null;
+    let cumHedge = 0;
+    let cumCost = 0;
+    let cumOptStep = 0;
+    let cumOptDelta = 0;
+    let cumOptGamma = 0;
+    let cumOptTheta = 0;
+    let cumOptVega = 0;
+    let cumOptResid = 0;
+    let maxDiscrep = 0;
+    let maxDiscrepDate = null;
+    for (const r of viewRows) {
+      cumHedge += Number(r.hedge_pnl || 0);
+      cumCost += Number(r.transaction_cost || 0);
+      cumOptStep += Number(r.option_pnl_step || 0);
+      cumOptDelta += Number(r.option_attrib_delta || 0);
+      cumOptGamma += Number(r.option_attrib_gamma || 0);
+      cumOptTheta += Number(r.option_attrib_theta || 0);
+      cumOptVega += Number(r.option_attrib_vega || 0);
+      cumOptResid += Number(r.option_attrib_residual || 0);
+      const derived = Number(r.option_pnl || 0) + cumHedge - cumCost + Number(r.cash_interest_pnl || 0);
+      const disc = derived - Number(r.total_pnl || 0);
+      if (Math.abs(disc) > Math.abs(maxDiscrep)) {
+        maxDiscrep = disc;
+        maxDiscrepDate = r.date;
+      }
+    }
+    const last = viewRows[viewRows.length - 1];
+    const pct = (Math.abs(t0) > 1e-12)
+      ? (Number(last.total_pnl) / Math.abs(t0)) * 100.0
+      : 0;
+    return {
+      end_date: last.date,
+      option_pnl: Number(last.option_pnl || 0),
+      cum_hedge_pnl: cumHedge,
+      cum_tcost: cumCost,
+      cash_interest_pnl: Number(last.cash_interest_pnl || 0),
+      cash_balance: Number(last.cash_balance || 0),
+      cum_option_pnl_step: cumOptStep,
+      cum_option_attrib_delta: cumOptDelta,
+      cum_option_attrib_gamma: cumOptGamma,
+      cum_option_attrib_theta: cumOptTheta,
+      cum_option_attrib_vega: cumOptVega,
+      cum_option_attrib_residual: cumOptResid,
+      total_pnl: Number(last.total_pnl || 0),
+      total_pct: pct,
+      max_discrep: maxDiscrep,
+      max_discrep_date: maxDiscrepDate,
+    };
+  }
+
+  function drawBandsChart(canvas, xs, p5, p50, p95, label) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!xs.length) return;
+
+    const all = [...p5, ...p50, ...p95];
+    const yMin = Math.min(...all);
+    const yMax = Math.max(...all);
+    const pad = 24;
+    const ySpan = Math.max(1e-9, yMax - yMin);
+
+    function xPix(i) {
+      if (xs.length === 1) return pad;
+      return pad + (i / (xs.length - 1)) * (w - 2 * pad);
+    }
+    function yPix(v) {
+      return pad + (1 - (v - yMin) / ySpan) * (h - 2 * pad);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad, h - pad);
+    ctx.lineTo(w - pad, h - pad);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(pad, yPix(0));
+    ctx.lineTo(w - pad, yPix(0));
+    ctx.stroke();
+
+    // band fill between p5 and p95
+    ctx.fillStyle = 'rgba(122,162,255,0.12)';
+    ctx.beginPath();
+    for (let i = 0; i < xs.length; i++) {
+      const x = xPix(i);
+      const y = yPix(p95[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    for (let i = xs.length - 1; i >= 0; i--) {
+      const x = xPix(i);
+      const y = yPix(p5[i]);
+      ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // median line
+    ctx.strokeStyle = 'rgba(122,162,255,0.95)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < xs.length; i++) {
+      const x = xPix(i);
+      const y = yPix(p50[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // p5/p95 outlines
+    ctx.strokeStyle = 'rgba(122,162,255,0.40)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < xs.length; i++) {
+      const x = xPix(i);
+      const y = yPix(p5[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i < xs.length; i++) {
+      const x = xPix(i);
+      const y = yPix(p95[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(231,236,255,0.9)';
+    ctx.font = '12px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial';
+    ctx.fillText(label || '', pad, 16);
+  }
+
+  function renderSimTable(rows) {
+    els.simTableBody.innerHTML = '';
+    const maxRows = 400;
+    const slice = rows.slice(0, maxRows);
+
+    let cumHedge = 0;
+    let cumCost = 0;
+    for (const r of slice) {
+      cumHedge += Number(r.hedge_pnl || 0);
+      cumCost += Number(r.transaction_cost || 0);
+
+      const tr = document.createElement('tr');
+      function td(v) {
+        const x = document.createElement('td');
+        x.textContent = v;
+        tr.appendChild(x);
+      }
+      td(String(r.path));
+      td(String(r.date));
+      td(Number(r.spot).toFixed(2));
+      td(String(r.futures_code));
+      td(Number(r.futures_price).toFixed(2));
+      td(Number(r.portfolio_value).toFixed(2));
+      td(Number(r.portfolio_delta).toFixed(2));
+      td(String(r.hedge_contracts));
+      td(String(r.trade_contracts));
+      td(Number(r.transaction_cost).toFixed(2));
+      td(Number(r.hedge_pnl).toFixed(2));
+      td(Number(cumHedge).toFixed(2));
+      td(Number(cumCost).toFixed(2));
+      td(Number(r.cash_interest_pnl ?? 0).toFixed(2));
+      td(Number(r.cash_balance ?? 0).toFixed(2));
+      td(Number(r.option_pnl).toFixed(2));
+      td(Number(r.total_pnl).toFixed(2));
+      els.simTableBody.appendChild(tr);
+    }
+  }
+
+  function parsePathView(v) {
+    if (!v) return { kind: 'path', path: 0 };
+    if (v === 'summary') return { kind: 'summary', path: null };
+    if (v.startsWith('path:')) {
+      const n = parseInt(v.slice(5), 10);
+      return { kind: 'path', path: Number.isFinite(n) ? n : 0 };
+    }
+    return { kind: 'path', path: 0 };
+  }
+
+  function updatePathViewOptions(rows) {
+    const paths = Array.from(new Set(rows.map(r => Number(r.path)))).sort((a,b) => a-b);
+    const prev = els.simPathView.value;
+    els.simPathView.innerHTML = '';
+
+    const optSummary = document.createElement('option');
+    optSummary.value = 'summary';
+    optSummary.textContent = 'summary (mean)';
+    els.simPathView.appendChild(optSummary);
+
+    for (const p of paths) {
+      const opt = document.createElement('option');
+      opt.value = `path:${p}`;
+      opt.textContent = `path ${p}`;
+      els.simPathView.appendChild(opt);
+    }
+
+    if (paths.length <= 1) {
+      els.simPathView.value = `path:${paths[0] ?? 0}`;
+      els.simPathView.disabled = true;
+    } else {
+      els.simPathView.disabled = false;
+      els.simPathView.value = (prev && Array.from(els.simPathView.options).some(o => o.value === prev)) ? prev : 'summary';
+    }
+  }
+
+  function aggregateByDateMean(rows) {
+    const byDate = new Map();
+    for (const r of rows) {
+      const k = String(r.date);
+      let agg = byDate.get(k);
+      if (!agg) {
+        agg = {
+          path: 'mean',
+          date: k,
+          n: 0,
+          spot: 0,
+          hedge_instrument: '',
+          futures_code: '',
+          futures_price: 0,
+          hedge_unit_price: 0,
+          portfolio_value: 0,
+          portfolio_delta: 0,
+          portfolio_gamma: 0,
+          portfolio_vega: 0,
+          portfolio_theta: 0,
+          hedge_contracts: 0,
+          trade_contracts: 0,
+          transaction_cost: 0,
+          hedge_pnl: 0,
+          margin_required: 0,
+          cash_balance: 0,
+          cash_interest_pnl: 0,
+          option_pnl_step: 0,
+          option_attrib_delta: 0,
+          option_attrib_gamma: 0,
+          option_attrib_theta: 0,
+          option_attrib_vega: 0,
+          option_attrib_residual: 0,
+          option_pnl: 0,
+          total_pnl: 0,
+        };
+        byDate.set(k, agg);
+      }
+      agg.n += 1;
+      agg.spot += Number(r.spot);
+      agg.hedge_unit_price += Number(r.hedge_unit_price ?? r.futures_price ?? 0);
+      agg.futures_price += Number(r.futures_price);
+      agg.portfolio_value += Number(r.portfolio_value);
+      agg.portfolio_delta += Number(r.portfolio_delta);
+      agg.portfolio_gamma += Number(r.portfolio_gamma ?? 0);
+      agg.portfolio_vega += Number(r.portfolio_vega ?? 0);
+      agg.portfolio_theta += Number(r.portfolio_theta ?? 0);
+      agg.hedge_contracts += Number(r.hedge_contracts);
+      agg.trade_contracts += Number(r.trade_contracts);
+      agg.transaction_cost += Number(r.transaction_cost);
+      agg.hedge_pnl += Number(r.hedge_pnl);
+      agg.margin_required += Number(r.margin_required ?? 0);
+      agg.cash_balance += Number(r.cash_balance ?? 0);
+      agg.cash_interest_pnl += Number(r.cash_interest_pnl ?? 0);
+      agg.option_pnl_step += Number(r.option_pnl_step ?? 0);
+      agg.option_attrib_delta += Number(r.option_attrib_delta ?? 0);
+      agg.option_attrib_gamma += Number(r.option_attrib_gamma ?? 0);
+      agg.option_attrib_theta += Number(r.option_attrib_theta ?? 0);
+      agg.option_attrib_vega += Number(r.option_attrib_vega ?? 0);
+      agg.option_attrib_residual += Number(r.option_attrib_residual ?? 0);
+      agg.option_pnl += Number(r.option_pnl);
+      agg.total_pnl += Number(r.total_pnl);
+      if (!agg.futures_code) agg.futures_code = String(r.futures_code);
+      if (!agg.hedge_instrument) agg.hedge_instrument = String(r.hedge_instrument || '');
+    }
+    const dates = Array.from(byDate.keys()).sort();
+    const out = [];
+    for (const d of dates) {
+      const a = byDate.get(d);
+      const n = Math.max(1, a.n);
+      out.push({
+        path: 'mean',
+        date: a.date,
+        spot: a.spot / n,
+        hedge_instrument: a.hedge_instrument,
+        futures_code: a.futures_code,
+        futures_price: a.futures_price / n,
+        hedge_unit_price: a.hedge_unit_price / n,
+        portfolio_value: a.portfolio_value / n,
+        portfolio_delta: a.portfolio_delta / n,
+        portfolio_gamma: a.portfolio_gamma / n,
+        portfolio_vega: a.portfolio_vega / n,
+        portfolio_theta: a.portfolio_theta / n,
+        hedge_contracts: a.hedge_contracts / n,
+        trade_contracts: a.trade_contracts / n,
+        transaction_cost: a.transaction_cost / n,
+        hedge_pnl: a.hedge_pnl / n,
+        margin_required: a.margin_required / n,
+        cash_balance: a.cash_balance / n,
+        cash_interest_pnl: a.cash_interest_pnl / n,
+        option_pnl_step: a.option_pnl_step / n,
+        option_attrib_delta: a.option_attrib_delta / n,
+        option_attrib_gamma: a.option_attrib_gamma / n,
+        option_attrib_theta: a.option_attrib_theta / n,
+        option_attrib_vega: a.option_attrib_vega / n,
+        option_attrib_residual: a.option_attrib_residual / n,
+        option_pnl: a.option_pnl / n,
+        total_pnl: a.total_pnl / n,
+      });
+    }
+    return out;
+  }
+
+  function renderSimFromResponse(resp) {
+    const rows = (resp && resp.rows) ? resp.rows : [];
+    updatePathViewOptions(rows);
+    const viewRows = currentViewRows(rows);
+
+    const t0 = Number((resp && resp.t0_portfolio_value) || 0);
+    const last = viewRows.length ? viewRows[viewRows.length - 1] : null;
+    const lastTotal = last ? Number(last.total_pnl) : 0;
+    const pct = (Math.abs(t0) > 1e-12) ? (lastTotal / Math.abs(t0)) * 100.0 : 0;
+
+    const viewKind = parsePathView(els.simPathView.value).kind;
+    if (els.simMode.value === 'mc' && viewKind === 'summary') {
+      const b = bandsByDate(rows);
+      drawBandsChart(els.simPnlChart, b.dates, b.p5, b.p50, b.p95, 'Total PnL (p5/p50/p95)');
+    } else {
+      drawLineChart(
+        els.simPnlChart,
+        viewRows.map(r => r.date),
+        viewRows.map(r => Number(r.total_pnl)),
+        (viewKind === 'summary') ? 'Total PnL (mean)' : 'Total PnL'
+      );
+    }
+
+    renderSimTable(viewRows);
+
+    const br = computeFinalBreakdown(viewRows, t0);
+    if (br) {
+      const discNote = (Math.abs(br.max_discrep) > 0.01) ? `\nWARNING: total_pnl mismatch vs (option_pnl + cum_hedge_pnl - cum_tcost + cash_interest_pnl): max_diff=${br.max_discrep.toFixed(2)} at ${br.max_discrep_date}` : '';
+      els.simSummary.textContent =
+        `End date: ${br.end_date}` +
+        `\nt0_portfolio_value: ${t0.toFixed(2)}` +
+        `\noption_pnl: ${br.option_pnl.toFixed(2)}` +
+        `\noption attrib (cum step): ${br.cum_option_pnl_step.toFixed(2)}` +
+        `\noption attrib delta/gamma/theta/vega/resid: ${br.cum_option_attrib_delta.toFixed(2)} / ${br.cum_option_attrib_gamma.toFixed(2)} / ${br.cum_option_attrib_theta.toFixed(2)} / ${br.cum_option_attrib_vega.toFixed(2)} / ${br.cum_option_attrib_residual.toFixed(2)}` +
+        `\ncum_hedge_pnl: ${br.cum_hedge_pnl.toFixed(2)}` +
+        `\ncum_tcost: ${br.cum_tcost.toFixed(2)}` +
+        `\ncash_interest_pnl: ${br.cash_interest_pnl.toFixed(2)}` +
+        `\ncash_balance: ${br.cash_balance.toFixed(2)}` +
+        `\ntotal_pnl: ${br.total_pnl.toFixed(2)} (${br.total_pct.toFixed(2)}% of |t0|)` +
+        discNote;
+    }
+
+    setStatus(
+      els.resultsStatus,
+      `Hedge sim complete. t0_portfolio_value=${t0.toFixed(2)} view_total_pnl=${lastTotal.toFixed(2)} (${pct.toFixed(2)}%) rows=${rows.length}`,
+      'ok'
+    );
+  }
+
+  function summarizeByDate(rows) {
+    const byDate = new Map();
+    for (const r of rows) {
+      const k = String(r.date);
+      const agg = byDate.get(k) || { n: 0, total_pnl: 0 };
+      agg.n += 1;
+      agg.total_pnl += Number(r.total_pnl);
+      byDate.set(k, agg);
+    }
+    const dates = Array.from(byDate.keys()).sort();
+    const mean = dates.map(d => byDate.get(d).total_pnl / byDate.get(d).n);
+    return { dates, mean_total_pnl: mean };
+  }
+
+  function currentViewRows(allRows) {
+    const view = parsePathView(els.simPathView.value);
+    if (view.kind === 'summary') return aggregateByDateMean(allRows);
+    return allRows.filter(r => Number(r.path) === Number(view.path));
+  }
+
+  async function runHedgeSim() {
+    if (!state.marketYamlText || !state.portfolio) return;
+
+    els.runSimBtn.disabled = true;
+    clearSimOutputs();
+    setStatus(els.resultsStatus, 'Running /simulate-hedge ...', null);
+
+    const body = { market_yaml: state.marketYamlText };
+    if (state.portfolio.kind === 'strategies') body.strategies = state.portfolio.data;
+    else body.positions = state.portfolio.data;
+
+    body.replication_params = {
+      tolerance: Math.max(0, Math.min(1, Number(els.simTolerance.value || 0.05))),
+      futures_multiplier: 50,
+      transaction_cost_per_contract: 2.5,
+    };
+
+    body.simulation_params = {
+      mode: els.simMode.value,
+      hedge_instrument: els.simHedgeInstrument.value,
+      step_days: Math.max(1, parseInt(els.simStepDays.value || '1', 10)),
+      n_paths: Math.max(1, parseInt(els.simPaths.value || '50', 10)),
+      roll_days_before_expiry: Math.max(0, parseInt(els.simRollDays.value || '3', 10)),
+      run_until: els.simRunUntil.value,
+      horizon_days: els.simRunUntil.value === 'horizon_days' ? Math.max(1, parseInt(els.simHorizonDays.value || '1', 10)) : null,
+      end_date: els.simRunUntil.value === 'end_date' ? (els.simEndDate.value || null) : null,
+    };
+
+    try {
+      const resp = await apiPostJson('/simulate-hedge', body);
+      state.lastSimResponse = resp;
+      renderSimFromResponse(resp);
+    } catch (e) {
+      setStatus(els.resultsStatus, String(e), 'bad');
+    } finally {
+      enableRunIfReady();
+    }
+  }
+
+  function refreshSimViewFromState() {
+    if (!state.lastSimResponse) return;
+    renderSimFromResponse(state.lastSimResponse);
+  }
+
+  function bindDropZone(dropEl, onFile) {
+    dropEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropEl.classList.add('dragover');
+    });
+    dropEl.addEventListener('dragleave', () => dropEl.classList.remove('dragover'));
+    dropEl.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dropEl.classList.remove('dragover');
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) await onFile(f);
+    });
+  }
+
+  async function readTextFile(file) {
+    return await file.text();
+  }
+
+  function parseCsvPositions(csvText) {
+    const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) return [];
+    const header = lines[0].split(',').map(s => s.trim());
+
+    const rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const parts = lines[i].split(',');
+      const obj = {};
+      for (let j = 0; j < header.length; j++) {
+        obj[header[j]] = parts[j] === undefined ? '' : parts[j].trim();
+      }
+      // basic type coercion
+      for (const k of ['strike','quantity','multiplier','cost_basis','barrier','mc_paths']) {
+        if (obj[k] !== undefined && obj[k] !== '') {
+          const n = Number(obj[k]);
+          if (!Number.isNaN(n)) obj[k] = n;
+        }
+      }
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  function detectPortfolioKindFromJson(jsonValue) {
+    // Accept either a list of legs or a list of strategies
+    if (Array.isArray(jsonValue) && jsonValue.length > 0) {
+      if (jsonValue[0] && typeof jsonValue[0] === 'object' && Array.isArray(jsonValue[0].legs)) {
+        return { kind: 'strategies', data: jsonValue };
+      }
+      return { kind: 'positions', data: jsonValue };
+    }
+    return { kind: 'positions', data: [] };
+  }
+
+  function updateHorizonInputs() {
+    const mode = els.simRunUntil.value;
+    const showHorizon = mode === 'horizon_days';
+    const showEndDate = mode === 'end_date';
+
+    if (els.simHorizonDaysWrap) els.simHorizonDaysWrap.style.display = showHorizon ? '' : 'none';
+    if (els.simEndDateWrap) els.simEndDateWrap.style.display = showEndDate ? '' : 'none';
+
+    if (els.simHorizonDays) els.simHorizonDays.disabled = !showHorizon;
+    if (els.simEndDate) els.simEndDate.disabled = !showEndDate;
+  }
+
+  function refreshVolSelectorsFromMarketYaml() {
+    const m = state.marketParsed;
+    els.volUnderlying.innerHTML = '';
+    els.volSurface.innerHTML = '';
+
+    if (!m || !m.vol_surfaces) return;
+
+    const byUnderlying = {};
+    for (const [name, s] of Object.entries(m.vol_surfaces)) {
+      const u = s.underlying;
+      if (!byUnderlying[u]) byUnderlying[u] = [];
+      byUnderlying[u].push(name);
+    }
+
+    const underlyings = Object.keys(byUnderlying).sort();
+    for (const u of underlyings) {
+      const opt = document.createElement('option');
+      opt.value = u;
+      opt.textContent = u;
+      els.volUnderlying.appendChild(opt);
+    }
+
+    function refreshSurfaces() {
+      els.volSurface.innerHTML = '';
+      const u = els.volUnderlying.value;
+      const names = (byUnderlying[u] || []).sort();
+      for (const n of names) {
+        const opt = document.createElement('option');
+        opt.value = n;
+        opt.textContent = n;
+        els.volSurface.appendChild(opt);
+      }
+    }
+
+    els.volUnderlying.addEventListener('change', refreshSurfaces);
+    refreshSurfaces();
+  }
+
+  function drawHeatmapFromYaml() {
+    const m = state.marketParsed;
+    if (!m || !m.vol_surfaces) return;
+
+    const surfaceName = els.volSurface.value;
+    const s = m.vol_surfaces[surfaceName];
+    if (!s || s.type !== 'black_variance') {
+      setStatus(els.resultsStatus, 'Heatmap: only black_variance grid surfaces are supported in the demo.', 'bad');
+      return;
+    }
+
+    const strikesRaw = s.strikes || [];
+    const expiriesRaw = s.expiries || [];
+    const volsRaw = s.vols || [];
+
+    const strikes = strikesRaw.map((x) => Number(x)).filter((x) => Number.isFinite(x));
+    const expiries = expiriesRaw.slice();
+    let vols = Array.isArray(volsRaw) ? volsRaw : [];
+
+    function expiryLabel(x) {
+      if (x instanceof Date && !Number.isNaN(x.getTime())) {
+        return x.toISOString().slice(0, 10);
+      }
+      if (typeof x === 'string') {
+        const d = new Date(x);
+        if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+        return x;
+      }
+      return String(x);
+    }
+
+    function coerceVolMatrix(v) {
+      if (!Array.isArray(v)) return [];
+      return v.map((row) => (Array.isArray(row) ? row.map((n) => Number(n)) : []));
+    }
+
+    function transpose(mat) {
+      if (!mat.length || !Array.isArray(mat[0])) return [];
+      const r = mat.length;
+      const c = mat[0].length;
+      const out = Array.from({ length: c }, () => Array.from({ length: r }, () => 0));
+      for (let i = 0; i < r; i++) {
+        for (let j = 0; j < c; j++) {
+          out[j][i] = mat[i][j];
+        }
+      }
+      return out;
+    }
+
+    vols = coerceVolMatrix(vols);
+
+    // Expect vols as [expiry][strike]. If provided as [strike][expiry], auto-transpose.
+    const dimsOk =
+      vols.length === expiries.length &&
+      vols.length > 0 &&
+      Array.isArray(vols[0]) &&
+      vols[0].length === strikes.length;
+
+    const dimsTransposable =
+      vols.length === strikes.length &&
+      vols.length > 0 &&
+      Array.isArray(vols[0]) &&
+      vols[0].length === expiries.length;
+
+    if (!dimsOk && dimsTransposable) {
+      vols = transpose(vols);
+    }
+
+    const canvas = els.heatmap;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0,0,W,H);
+
+    if (!strikes.length || !expiries.length || !vols.length) {
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillText('No vol data to draw.', 14, 24);
+      return;
+    }
+
+    if (
+      !(vols.length === expiries.length && Array.isArray(vols[0]) && vols[0].length === strikes.length)
+    ) {
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillText(
+        `Vol matrix dims mismatch. strikes=${strikes.length} expiries=${expiries.length} vols=${vols.length}x${(vols[0]||[]).length}`,
+        14,
+        24
+      );
+      return;
+    }
+
+    // find min/max vol
+    let vMin = Infinity, vMax = -Infinity;
+    for (const row of vols) {
+      for (const v of row) {
+        vMin = Math.min(vMin, v);
+        vMax = Math.max(vMax, v);
+      }
+    }
+
+    const marginL = 60;
+    const marginB = 28;
+    const marginT = 12;
+    const marginR = 12;
+
+    const gridW = W - marginL - marginR;
+    const gridH = H - marginT - marginB;
+
+    const cellW = gridW / strikes.length;
+    const cellH = gridH / expiries.length;
+
+    function colorFor(v) {
+      const t = (v - vMin) / (vMax - vMin + 1e-12);
+      const r = Math.round(40 + 200 * t);
+      const g = Math.round(60 + 140 * (1 - Math.abs(t - 0.5) * 2));
+      const b = Math.round(220 - 160 * t);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    // Draw cells: vols rows are expiries, cols strikes
+    for (let i = 0; i < expiries.length; i++) {
+      for (let j = 0; j < strikes.length; j++) {
+        const v = vols[i][j];
+        ctx.fillStyle = colorFor(v);
+        ctx.fillRect(marginL + j*cellW, marginT + i*cellH, cellW, cellH);
+      }
+    }
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    for (let j = 0; j <= strikes.length; j++) {
+      ctx.beginPath();
+      ctx.moveTo(marginL + j*cellW, marginT);
+      ctx.lineTo(marginL + j*cellW, marginT + gridH);
+      ctx.stroke();
+    }
+    for (let i = 0; i <= expiries.length; i++) {
+      ctx.beginPath();
+      ctx.moveTo(marginL, marginT + i*cellH);
+      ctx.lineTo(marginL + gridW, marginT + i*cellH);
+      ctx.stroke();
+    }
+
+    // Axis labels (sparse)
+    ctx.fillStyle = 'rgba(231,236,255,0.85)';
+    ctx.font = '12px ui-monospace, monospace';
+
+    // strikes along bottom
+    const strideX = Math.max(1, Math.floor(strikes.length / 6));
+    for (let j = 0; j < strikes.length; j += strideX) {
+      const x = marginL + j*cellW + 2;
+      ctx.fillText(String(strikes[j]), x, marginT + gridH + 18);
+    }
+
+    // expiries along left
+    const strideY = Math.max(1, Math.floor(expiries.length / 6));
+    for (let i = 0; i < expiries.length; i += strideY) {
+      const y = marginT + i*cellH + 14;
+      ctx.fillText(expiryLabel(expiries[i]), 6, y);
+    }
+
+    // legend
+    ctx.fillStyle = 'rgba(231,236,255,0.8)';
+    ctx.fillText(`${surfaceName}  vol range: ${vMin.toFixed(3)} — ${vMax.toFixed(3)}`, marginL, 12);
+  }
+
+  function renderPositionsTable(results) {
+    els.positionsTableBody.innerHTML = '';
+    for (const r of (results.positions || [])) {
+      const tr = document.createElement('tr');
+      const cols = [
+        r.instrument_id,
+        r.strategy_id || '',
+        r.underlying || '',
+        r.expiry || '',
+        (r.unit_price ?? 0).toFixed(6),
+        (r.position_value ?? 0).toFixed(6),
+        (r.delta ?? 0).toFixed(6),
+        (r.pos_delta ?? 0).toFixed(6),
+        (r.vega ?? 0).toFixed(6),
+        fmt(r.pos_vega),
+        r.model,
+        r.pricing_error || ''
+      ];
+      for (const c of cols) {
+        const td = document.createElement('td');
+        td.textContent = String(c);
+        tr.appendChild(td);
+      }
+      els.positionsTableBody.appendChild(tr);
+    }
+  }
+
+  function renderHedgeTable(results) {
+    els.hedgeTableBody.innerHTML = '';
+    for (const h of (results.hedge_schedule || [])) {
+      const tr = document.createElement('tr');
+      const cols = [
+        h.underlying,
+        h.futures_code,
+        fmt(h.net_position_delta),
+        fmt(h.contracts_exact),
+        String(h.contracts_rounded),
+        fmt(h.residual_delta),
+        fmt(h.delta_coverage_pct),
+        String(h.rebalance_required),
+        h.action,
+      ];
+      for (const c of cols) {
+        const td = document.createElement('td');
+        td.textContent = String(c);
+        tr.appendChild(td);
+      }
+      els.hedgeTableBody.appendChild(tr);
+    }
+  }
+
+  function fmt(x) {
+    if (x === null || x === undefined) return '';
+    const n = Number(x);
+    if (Number.isNaN(n)) return String(x);
+    return n.toFixed(6);
+  }
+
+  async function validateMarket() {
+    if (!state.marketYamlText) return;
+    setStatus(els.marketStatus, 'Validating market YAML...', null);
+    try {
+      const resp = await apiPostJson('/validate-market', { market_yaml: state.marketYamlText });
+      state.validateSummary = resp;
+      setStatus(
+        els.marketStatus,
+        `valid=${resp.valid}\nunderlyings=${(resp.underlyings||[]).join(', ')}\ncurves=${(resp.curves||[]).join(', ')}\nvol_surfaces=${(resp.vol_surfaces||[]).join(', ')}\nfutures_contracts=${resp.futures_contracts}`,
+        'ok'
+      );
+    } catch (e) {
+      setStatus(els.marketStatus, String(e), 'bad');
+    }
+  }
+
+  async function runAnalytics() {
+    if (!state.marketYamlText || !state.portfolio) return;
+
+    els.runBtn.disabled = true;
+    setStatus(els.resultsStatus, 'Running /price ...', null);
+
+    const body = { market_yaml: state.marketYamlText };
+    if (state.portfolio.kind === 'strategies') body.strategies = state.portfolio.data;
+    else body.positions = state.portfolio.data;
+
+    try {
+      const resp = await apiPostJson('/price', body);
+      state.lastPriceResponse = resp;
+      setStatus(els.resultsStatus, 'OK', 'ok');
+      renderPositionsTable(resp);
+      renderHedgeTable(resp);
+    } catch (e) {
+      setStatus(els.resultsStatus, String(e), 'bad');
+    } finally {
+      enableRunIfReady();
+    }
+  }
+
+  els.healthBtn.addEventListener('click', async () => {
+    try {
+      const r = await apiGet('/health');
+      els.healthPill.innerHTML = `<b>Status</b><span class="mono">${r.status}</span>`;
+    } catch (e) {
+      els.healthPill.innerHTML = `<b>Status</b><span class="mono">error</span>`;
+    }
+  });
+
+  document.getElementById('loadDemoBtn').addEventListener('click', loadDemo);
+  document.getElementById('buildTemplateBtn').addEventListener('click', buildTemplate);
+
+  bindDropZone(els.marketDrop, async (file) => {
+    const txt = await readTextFile(file);
+    state.marketYamlText = txt;
+    try {
+      state.marketParsed = jsyaml.load(txt);
+    } catch {
+      state.marketParsed = null;
+    }
+    refreshVolSelectorsFromMarketYaml();
+    refreshTemplateSelectors();
+    enableRunIfReady();
+    await validateMarket();
+  });
+
+  els.marketFile.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const txt = await readTextFile(file);
+    state.marketYamlText = txt;
+    try {
+      state.marketParsed = jsyaml.load(txt);
+    } catch {
+      state.marketParsed = null;
+    }
+    refreshVolSelectorsFromMarketYaml();
+    enableRunIfReady();
+    await validateMarket();
+  });
+
+  bindDropZone(els.portfolioDrop, async (file) => {
+    const txt = await readTextFile(file);
+    if (file.name.toLowerCase().endsWith('.csv')) {
+      const rows = parseCsvPositions(txt);
+      state.portfolio = { kind: 'positions', data: rows };
+      setStatus(els.portfolioStatus, `Loaded CSV positions: ${rows.length}${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+    } else {
+      const j = JSON.parse(txt);
+      const d = detectPortfolioKindFromJson(j);
+      state.portfolio = d;
+      setStatus(els.portfolioStatus, `Loaded JSON ${d.kind}: ${d.data.length}${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+    }
+    enableRunIfReady();
+  });
+
+  els.portfolioFile.addEventListener('change', async (e) => {
+    const f = els.portfolioFile.files && els.portfolioFile.files[0];
+    if (!f) return;
+    const txt = await readTextFile(f);
+    if (f.name.toLowerCase().endsWith('.csv')) {
+      const rows = parseCsvPositions(txt);
+      state.portfolio = { kind: 'positions', data: rows };
+      setStatus(els.portfolioStatus, `Loaded CSV positions: ${rows.length}${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+    } else {
+      let j;
+      try { j = JSON.parse(txt); }
+      catch (e) {
+        setStatus(els.portfolioStatus, `Invalid JSON: ${e}`, 'bad');
+        return;
+      }
+      const d = detectPortfolioKindFromJson(j);
+      state.portfolio = d;
+      setStatus(els.portfolioStatus, `Loaded JSON ${d.kind}: ${d.data.length}${formatPortfolioExpiryRange(state.portfolio)}`, 'ok');
+    }
+    enableRunIfReady();
+  });
+
+  els.runBtn.addEventListener('click', runAnalytics);
+  els.runSimBtn.addEventListener('click', runHedgeSim);
+  els.simRunUntil.addEventListener('change', updateHorizonInputs);
+  els.simPathView.addEventListener('change', refreshSimViewFromState);
+  els.drawHeatmapBtn.addEventListener('click', drawHeatmapFromYaml);
+
+  setStatus(els.marketStatus, 'No market YAML loaded yet.', null);
+  setStatus(els.portfolioStatus, 'No portfolio loaded yet.', null);
+  setStatus(els.resultsStatus, 'No results yet.', null);
+  updateHorizonInputs();
+  enableRunIfReady();
+</script>
+</body>
+</html>
